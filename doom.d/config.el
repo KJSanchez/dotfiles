@@ -98,6 +98,10 @@
   (lsp-tailwindcss-add-on-mode t))
 
 (use-package! magit-git-toolbelt
+  :config
+  (map! :leader
+        :desc "magit-git-toolbelt"
+        "g >" #'magit-git-toolbelt)
   :custom
   (magit-git-toolbelt-key "."))
 

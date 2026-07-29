@@ -20,7 +20,9 @@
            :repo "copilot-emacs/copilot.el"
            :files ("*.el")))
 
-(package! magit-git-toolbelt :disable (unless (modulep! :tools magit)))
+(package! magit-git-toolbelt :disable (unless (modulep! :tools magit))
+  :recipe (:local-repo "/Users/kesanchez/codez/magit-git-toolbelt"))
+
 
 (package! csv-mode :disable t)
 
