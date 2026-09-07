@@ -26,6 +26,9 @@
 
 (package! csv-mode :disable t)
 
+(package! graphql-mode
+  :recipe (:host github :repo "davazp/graphql-mode"))
+
 (package! dash)
 
 (package! ob-restclient)
