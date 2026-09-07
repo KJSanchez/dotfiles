@@ -34,19 +34,37 @@
 (set-popup-rule! '(major-mode . imenu-list-major-mode) :side 'right :width 50 :select t)
 (set-popup-rule! '(major-mode . compilation-mode) :select nil :width .5 :side 'right)
 
-(progn
-  (defun ++lookup/definition (key-sequence)
-    "Show help for interactive command bound to KEY-SEQUENCE."
-    (interactive
-     (list (read-key-sequence "Press key: ")))
-    (let ((identifier (key-binding key-sequence)))
-      (+lookup/definition identifier nil)))
-
-  (++lookup/definition (kbd "SPC k")))
+(map!
+ :leader
+ :desc "find-function-on-key"
+ "m g f" #'find-function-on-key)
 
 
-;; (let ((current-prefix-arg #'+lookup/definition))
-;;   (call-interactively #'+lookup/definition))
+(use-package! tab-bar
+  :defer t
+  :custom
+  (tab-bar-format '(tab-bar-format-history tab-bar-format-tabs tab-bar-separator))
+  :config
+  (defun ++tab-bar-tabs (&optional frame)
+    "Show persp-mode workspaces as tab-bar tabs.
+The current tab is the workspace matching the project of FRAME's
+selected buffer; falls back to persp's active workspace."
+    (let* ((names (+workspace-list-names))
+           (project (with-current-buffer
+                        (window-buffer (frame-selected-window frame))
+                      (projectile-project-name)))
+           (active  (if (member project names)
+                        project
+                      (+workspace-current-name))))
+      (mapcar (lambda (name)
+                (if (equal name active)
+                    `(current-tab (name . ,name))
+                  `(tab (name . ,name))))
+              names)))
+
+  (setq tab-bar-tabs-function #'tab-bar-tabs)
+  (setq tab-bar-tabs-function #'++tab-bar-tabs))
+
 
 (map!
  :leader
