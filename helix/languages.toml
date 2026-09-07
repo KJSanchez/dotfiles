@@ -3,3 +3,15 @@
 name = "python"
 auto-format = true
 # language-servers = ['pyright']
+
+[language-server.csharp-ls]
+command = "csharp-ls"
+# Homebrew's dotnet@8 is keg-only; the apphost needs DOTNET_ROOT to find the runtime.
+environment = { DOTNET_ROOT = "/opt/homebrew/opt/dotnet@8/libexec" }
+
+[[language]]
+name = "c-sharp"
+# Default is [roslyn-language-server, omnisharp, csharp-ls]; only csharp-ls is installed.
+language-servers = ["csharp-ls"]
+formatter = { command = "csharpier", args = ["format", "--write-stdout"] }
+auto-format = true
