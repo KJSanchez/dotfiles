@@ -34,6 +34,24 @@
 (set-popup-rule! '(major-mode . imenu-list-major-mode) :side 'right :width 50 :select t)
 (set-popup-rule! '(major-mode . compilation-mode) :select nil :width .5 :side 'right)
 
+(progn
+  (defun ++lookup/definition (key-sequence)
+    "Show help for interactive command bound to KEY-SEQUENCE."
+    (interactive
+     (list (read-key-sequence "Press key: ")))
+    (let ((identifier (key-binding key-sequence)))
+      (+lookup/definition identifier nil)))
+
+  (++lookup/definition (kbd "SPC k")))
+
+
+;; (let ((current-prefix-arg #'+lookup/definition))
+;;   (call-interactively #'+lookup/definition))
+
+(map!
+ :leader
+ "h h" #'+popup/restore)
+
 (map!
  :leader
  :desc "delete frame"
@@ -66,6 +84,7 @@
  "<" #'ivy-previous-line)
 
 (use-package pdf-tools
+  :defer t
   :mode ("\\.pdf\\'" . pdf-tools-mode)
   :custom
   (pdf-view-display-size 'fit-height))
@@ -98,6 +117,7 @@
   (lsp-tailwindcss-add-on-mode t))
 
 (use-package! magit-git-toolbelt
+  :defer t
   :config
   (map! :leader
         :desc "magit-git-toolbelt"
@@ -106,6 +126,7 @@
   (magit-git-toolbelt-key "."))
 
 (use-package! eglot
+  :defer t
   :config
   (map! :leader
         :n
@@ -117,6 +138,11 @@
      "--" "typescript-language-server" "--stdio"
      "--" "eslint-lsp" "--stdio"
      "--" "tailwindcss-language-server" "--stdio")))
+
+(use-package! orderless
+  :defer t
+  :custom (orderless-matching-styles '(orderless-literal))) 
+;; :custom (orderless-matching-styles '(orderless-literal orderless-regexp)))
 
 
 (use-package! tabspaces
@@ -139,10 +165,12 @@
                       (tabspaces-restore-session)))))
 
 (use-package! eldoc
+  :defer t
   :config
   (remove-hook 'eldoc-display-functions #'eldoc-display-in-echo-area))
 
 (use-package! copilot
+  :defer t
   :hook ((emacs-lisp-mode . copilot-mode)
          (json-mode . copilot-mode)
          (yaml-mode . copilot-mode)
@@ -175,13 +203,8 @@
         :desc "global hide toggle modeline"
         "t M" #'global-hide-mode-line-mode))
 
-(use-package! centaur-tabs
-  :disabled t
-  :config
-  (centaur-tabs-group-by-projectile-project))
-
-
 (use-package! org
+  :defer t
   :custom
   (org-startup-folded 'showall)
   (org-directory "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/org/")
@@ -414,15 +437,7 @@
 
 (use-package! pixel-scroll
   :custom
-  ;; TODO: up scroll sensitivity. This *kinda* works?
   (pixel-scroll-precision-use-momentum t))
-;; (pixel-scroll-precision-interpolate-page nil)
-;; (pixel-scroll-precision-large-scroll-height nil)
-;; (pixel-scroll-precision-interpolation-factor 2.0)
-;; (pixel-scroll-precision-interpolate-page t)
-;; (pixel-scroll-precision-large-scroll-height 27.0)
-;; (pixel-scroll-precision-interpolation-factor 10.0)
-;; :hook (prog-mode . pixel-scroll-precision-mode))
 
 
 ;; (after! init
@@ -483,6 +498,7 @@
 (use-package! conf-toml-mode
   :defer t
   :mode (("\\.aws/credentials\\'" . conf-toml-mode)
+         ("Cargo.lock" . conf-toml-mode)
          ("\\.aws/config\\'" . conf-toml-mode)))
 
 (use-package! sh-script
@@ -663,6 +679,7 @@
 (map!
  :leader
  "t F" #'toggle-frame-maximized)
+
 ;; TODO: add stuff for flycheck.
 ;; TODO: figure out how to have project-wide *problems* buffer, akin to vscode.
 ;; Create a work flow where I can have a dedicated frame for problems.
