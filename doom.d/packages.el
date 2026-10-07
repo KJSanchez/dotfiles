@@ -23,11 +23,17 @@
 (package! magit-git-toolbelt :disable (unless (modulep! :tools magit))
   :recipe (:local-repo "/Users/kesanchez/codez/magit-git-toolbelt"))
 
+(unpin! eglot)
+;; (package! eglot
+;;   :recipe (:host github :repo "joaotavora/eglot"))
 
 (package! csv-mode :disable t)
 
 (package! graphql-mode
   :recipe (:host github :repo "davazp/graphql-mode"))
+
+(package! modern-tab-bar
+  :recipe (:host github :repo "aaronjensen/emacs-modern-tab-bar"))
 
 (package! dash)
 
@@ -53,7 +59,7 @@
 (package! treesit-auto
   :disable (unless (modulep! :tools tree-sitter)))
 
-(package! combobulate :recipe (:host github :repo "mickeynp/combobulate" :nonrecursive t))
+(package! combobulate :disable t :recipe (:host github :repo "mickeynp/combobulate" :nonrecursive t))
 
 (package! delight)
 

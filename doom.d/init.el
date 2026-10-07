@@ -67,7 +67,7 @@
        (python +pyenv +lsp +pyright +poetry)
        sh
        (web +lsp +tree-sitter)
-       (yaml +lsp)
+       (yaml +lsp +tree-sitter)
        (markdown +grip)
 
        (rust +lsp)

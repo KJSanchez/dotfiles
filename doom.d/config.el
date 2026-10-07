@@ -509,9 +509,9 @@ selected buffer; falls back to persp's active workspace."
   :defer t
   :mode ("\\.html" . jinja2-mode))
 
-(use-package! yaml
-  :defer t
-  :mode ("\\.yml\\'" . yaml-mode))
+;; (use-package! yaml
+;;   :defer t
+;;   :mode ("\\.yml\\'" . yaml-ts-mode))
 
 (use-package! conf-toml-mode
   :defer t
@@ -566,8 +566,11 @@ selected buffer; falls back to persp's active workspace."
   :defer t
   :mode ("poetry.lock" . conf-toml-mode))
 
-(when (modulep! :lang javascript)
-  (add-to-list 'auto-mode-alist '(".env.local" . shell-script-mode)))
+(use-package! sh-shell
+  :defer t
+  :mode
+  ((".env.local" . shell-script-mode)
+   (".env.example" . shell-script-mode)))
 
 (use-package! which-key
   :defer t
