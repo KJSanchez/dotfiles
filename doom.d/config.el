@@ -157,10 +157,9 @@ selected buffer; falls back to persp's active workspace."
         :n
         "k" #'eldoc-box-help-at-point)
 
-  (defun disable-eglot-inlay-hints-mode ()
-    (eglot-inlay-hints-mode -1))
-
-  (add-hook 'eglot-managed-mode-hook #'disable-eglot-inlay-hints-mode)
+  (add-hook 'eglot-managed-mode-hook
+            (defun disable-eglot-inlay-hints-mode ()
+              (eglot-inlay-hints-mode -1)))
 
   (setf
    (alist-get '(tsx-ts-mode typescript-ts-mode) eglot-server-programs nil nil 'equal)
@@ -174,6 +173,14 @@ selected buffer; falls back to persp's active workspace."
   :custom (orderless-matching-styles '(orderless-literal))) 
 ;; :custom (orderless-matching-styles '(orderless-literal orderless-regexp)))
 
+
+(use-package! restclient
+  :defer t
+  :config
+  (map! :map restclient-mode-map
+        :localleader
+        :desc "restclient-http-send-current-stay-in-window"
+        "e" #'restclient-http-send-current-stay-in-window))
 
 (use-package! tabspaces
   :defer t
