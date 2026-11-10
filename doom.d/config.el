@@ -34,6 +34,8 @@
 (set-popup-rule! '(major-mode . imenu-list-major-mode) :side 'right :width 50 :select t)
 (set-popup-rule! '(major-mode . compilation-mode) :select nil :width .5 :side 'right)
 
+(add-to-list 'auto-mode-alist '("\\.ignore\\'" . gitignore-mode))
+
 (map!
  :leader
  :desc "find-function-on-key"
@@ -108,11 +110,12 @@ selected buffer; falls back to persp's active workspace."
   (pdf-view-display-size 'fit-height))
 
 
+;; TODO: this shouldn't hook into direnv-mode.
 (use-package! direnv
   :config
-  (defun direnv-allow--onsave ()
-    (add-hook! 'after-save-hook :local #'direnv-allow))
-  (add-hook! 'direnv-mode-hook #'direnv-allow--onsave))
+  (add-hook! 'direnv-mode-hook 
+    (defun direnv-allow--onsave ()
+      (add-hook! 'after-save-hook :local #'direnv-allow))))
 
 (use-package! treesit-auto
   :custom
@@ -146,9 +149,18 @@ selected buffer; falls back to persp's active workspace."
 (use-package! eglot
   :defer t
   :config
+  (map!
+   :leader
+   :prefix ("r" . "refactor")
+   "r" #'refactor-rename)
   (map! :leader
         :n
         "k" #'eldoc-box-help-at-point)
+
+  (defun disable-eglot-inlay-hints-mode ()
+    (eglot-inlay-hints-mode -1))
+
+  (add-hook 'eglot-managed-mode-hook #'disable-eglot-inlay-hints-mode)
 
   (setf
    (alist-get '(tsx-ts-mode typescript-ts-mode) eglot-server-programs nil nil 'equal)
