@@ -64,6 +64,8 @@ selected buffer; falls back to persp's active workspace."
                   `(tab (name . ,name))))
               names)))
 
+  ;; (add-hook! 'tab-bar-mode-hook #'modern-tab-bar-mode)
+
   (setq tab-bar-tabs-function #'tab-bar-tabs)
   (setq tab-bar-tabs-function #'++tab-bar-tabs))
 
@@ -210,11 +212,16 @@ selected buffer; falls back to persp's active workspace."
   :defer t
   :hook ((emacs-lisp-mode . copilot-mode)
          (json-mode . copilot-mode)
+         (json-ts-mode . copilot-mode)
          (yaml-mode . copilot-mode)
+         (yaml-ts-mode . copilot-mode)
          (conf-mode . copilot-mode)
          (python-mode . copilot-mode)
+         (python-ts-mode . copilot-mode)
          (typescript-mode . copilot-mode)
+         (typescript-ts-mode . copilot-mode)
          (markdown-mode . copilot-mode)
+         (bash-ts-mode . copilot-mode)
          (sh-mode . copilot-mode)
          (c++-mode . copilot-mode))
   :bind (:map copilot-completion-map
@@ -257,9 +264,26 @@ selected buffer; falls back to persp's active workspace."
    :localleader
    "a" #'org-fold-show-all))
 
+(use-package! yaml-mode
+  :custom
+  (yaml-indent-offset 4))
+
+
+(use-package! apheleia
+  :config
+  (setf (alist-get 'markdown-mode apheleia-mode-alist nil nil 'equal) 'prettier))
+
 (use-package! evil
   :custom
-  (evil-escape-key-sequence "kj"))
+  (evil-shift-width 4)
+  (evil-escape-key-sequence "kj")
+  :config
+  ;; TODO: figure out how to use emacs as a pager and disable evil in it.
+  ;; view-mode might be what I want.
+  ;; (add-to-list 'evil-emacs-state-modes 'view-mode) 
+  (add-hook 'emacs-lisp-mode-hook
+            (defun set-evil-shift-width ()
+              (setq-local evil-shift-width 2))))
 
 ;; (map! :after evil
 ;;       :leader
@@ -491,30 +515,30 @@ selected buffer; falls back to persp's active workspace."
 ;; TODO: figure out why this isn't working.
 ;; (setopt +dashboard-ascii-banner-fn #'++doom-dashboard-draw-ascii-banner-fn)
 
-(setopt +dashboard-menu-sections
-        '(("Browse project"
-           :icon (nerd-icons-octicon "nf-oct-briefcase" :face
-                                     'dashboard-menu-title)
-           :action projectile-switch-project)
-          ("Browse .doom.d"
-           :icon (nerd-icons-octicon "nf-oct-tools" :face
-                                     'dashboard-menu-title)
-           :when (file-directory-p doom-user-dir)
-           :action doom/open-private-config)
-          ("Recently opened files"
-           :icon (nerd-icons-faicon "nf-fa-file_text" :face
-                                    'dashboard-menu-title)
-           :action recentf-open-files)
-          ("Reload last session"
-           :icon (nerd-icons-octicon "nf-oct-history" :face
-                                     'dashboard-menu-title)
-           :when
-           (cond ((modulep! :ui workspaces))
-                 (file-exists-p (expand-file-name persp-auto-save-fname
-                                                  persp-save-dir))
-                 ((require 'desktop nil t)
-                  (file-exists-p (desktop-full-file-name))))
-           :action doom/quickload-session)))
+;; (setopt +dashboard-menu-sections
+;;         '(("Browse project"
+;;            :icon (nerd-icons-octicon "nf-oct-briefcase" :face
+;;                                      'dashboard-menu-title)
+;;            :action projectile-switch-project)
+;;           ("Browse .doom.d"
+;;            :icon (nerd-icons-octicon "nf-oct-tools" :face
+;;                                      'dashboard-menu-title)
+;;            :when (file-directory-p doom-user-dir)
+;;            :action doom/open-private-config)
+;;           ("Recently opened files"
+;;            :icon (nerd-icons-faicon "nf-fa-file_text" :face
+;;                                     'dashboard-menu-title)
+;;            :action recentf-open-files)
+;;           ("Reload last session"
+;;            :icon (nerd-icons-octicon "nf-oct-history" :face
+;;                                      'dashboard-menu-title)
+;;            :when
+;;            (cond ((modulep! :ui workspaces))
+;;                  (file-exists-p (expand-file-name persp-auto-save-fname
+;;                                                   persp-save-dir))
+;;                  ((require 'desktop nil t)
+;;                   (file-exists-p (desktop-full-file-name))))
+;;            :action doom/quickload-session)))
 
 ;; (setopt +dashboard-functions
 ;;         '(dashboard-widget-banner
@@ -527,10 +551,6 @@ selected buffer; falls back to persp's active workspace."
 (use-package! jinja2-mode
   :defer t
   :mode ("\\.html" . jinja2-mode))
-
-;; (use-package! yaml
-;;   :defer t
-;;   :mode ("\\.yml\\'" . yaml-ts-mode))
 
 (use-package! conf-toml-mode
   :defer t
