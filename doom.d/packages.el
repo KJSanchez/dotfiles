@@ -23,9 +23,8 @@
 (package! magit-git-toolbelt :disable (unless (modulep! :tools magit))
   :recipe (:local-repo "/Users/kesanchez/codez/magit-git-toolbelt"))
 
-(unpin! eglot)
-;; (package! eglot
-;;   :recipe (:host github :repo "joaotavora/eglot"))
+(package! eglot)
+(package! jsonrpc)
 
 (package! csv-mode :disable t)
 
