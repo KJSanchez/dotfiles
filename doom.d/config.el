@@ -29,6 +29,12 @@
 (set-frame-parameter nil 'fullscreen 'maximized)
 (load! "lib.el" doom-user-dir t)
 
+(progn
+  (defun foo (buf)
+    (interactive "s Bar: ")
+    (print buf))
+  (call-interactively #'foo))
+
 (set-popup-rule! '(major-mode . helpful-mode) :height .5 :select t)
 (set-popup-rule! '(major-mode . help-mode) :height .5 :select t)
 (set-popup-rule! '(major-mode . imenu-list-major-mode) :side 'right :width 50 :select t)
@@ -45,12 +51,11 @@
 (use-package! tab-bar
   :defer t
   :custom
+  ;; (tab-bar-format '(tab-bar-format-history tab-bar-format-tabs tab-bar-separator tab-bar-format-add-tab))
   (tab-bar-format '(tab-bar-format-history tab-bar-format-tabs tab-bar-separator))
+  (tab-bar-close-button-show nil)
   :config
   (defun ++tab-bar-tabs (&optional frame)
-    "Show persp-mode workspaces as tab-bar tabs.
-The current tab is the workspace matching the project of FRAME's
-selected buffer; falls back to persp's active workspace."
     (let* ((names (+workspace-list-names))
            (project (with-current-buffer
                         (window-buffer (frame-selected-window frame))
@@ -183,6 +188,10 @@ selected buffer; falls back to persp's active workspace."
         :localleader
         :desc "restclient-http-send-current-stay-in-window"
         "e" #'restclient-http-send-current-stay-in-window))
+
+;; (use-package refactor
+;;   :config
+;;   refactor)
 
 (use-package! tabspaces
   :defer t
@@ -610,6 +619,7 @@ selected buffer; falls back to persp's active workspace."
   :mode
   ((".env.local" . shell-script-mode)
    (".env.example" . shell-script-mode)))
+
 
 (use-package! which-key
   :defer t
