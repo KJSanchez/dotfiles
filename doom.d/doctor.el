@@ -48,3 +48,9 @@
 ;; TODO: this is giving a false positive.
 ;; (unless (find-font (font-spec :family "Fira Code"))
 ;;   (warn! "fira code font not found."))
+
+
+(when (featurep 'markdown-mode))
+(unless (exececultable-find "mdx-language-server")
+  (warn! "mdx-language-server is not installed."))
+

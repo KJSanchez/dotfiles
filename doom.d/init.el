@@ -55,7 +55,6 @@
        lookup              ; navigate your code and its documentation
        (lsp +eglot)
        magit
-       make              ; run make tasks from Emacs
 
        :os
        (:if IS-MAC macos)  ; improve compatibility with macOS
