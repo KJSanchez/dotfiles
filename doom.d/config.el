@@ -29,12 +29,6 @@
 (set-frame-parameter nil 'fullscreen 'maximized)
 (load! "lib.el" doom-user-dir t)
 
-(progn
-  (defun foo (buf)
-    (interactive "s Bar: ")
-    (print buf))
-  (call-interactively #'foo))
-
 (set-popup-rule! '(major-mode . helpful-mode) :height .5 :select t)
 (set-popup-rule! '(major-mode . help-mode) :height .5 :select t)
 (set-popup-rule! '(major-mode . imenu-list-major-mode) :side 'right :width 50 :select t)
@@ -154,7 +148,9 @@
   (magit-git-toolbelt-key "."))
 
 (use-package! eglot
-  :defer t
+  :custom
+  ;; pretty sure this is set to 0 for some reason.
+  (eglot-events-buffer-config '(:size 2000000 :format full))
   :config
   (map!
    :leader
@@ -172,8 +168,8 @@
    (alist-get '(tsx-ts-mode typescript-ts-mode) eglot-server-programs nil nil 'equal)
    '("rass"
      "--" "typescript-language-server" "--stdio"
-     "--" "eslint-lsp" "--stdio"
-     "--" "tailwindcss-language-server" "--stdio")))
+     "--" "eslint-lsp" "--stdio")))
+;; "--" "tailwindcss-language-server" "--stdio")))
 
 (use-package! orderless
   :defer t
@@ -257,11 +253,11 @@
         "t M" #'global-hide-mode-line-mode))
 
 (use-package! org
-  :defer t
   :custom
   (org-startup-folded 'showall)
   (org-directory "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/org/")
   (org-default-notes-file "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/org/worklog.org")
+
   ;; (org-refile-targets '(()))
   :config
   (map!
@@ -335,8 +331,17 @@
 (map!
  :leader
  "c x"
- (cmd! (+default/diagnostics)
-       (switch-to-buffer-other-window "*Flycheck errors*")))
+ #'+default/diagnostics)
+
+;; (map!
+;;  :leader
+;;  "c X"
+;;  (defun ++default/diagnostics-other-frame ()
+;;    (interactive)
+;;    (let ((frame (make-frame)))
+;;      (select-frame-set-input-focus frame)
+;;      (+default/diagnostics))))
+
 
 (map!
  :when (modulep! :checkers syntax)
@@ -402,33 +407,35 @@
    :n "TAB" (cmd! (indent-rigidly (region-beginning) (region-end) 2))
    :n "RET" (cmd! (eval-defun nil))))
 
-
 (use-package! typescript-ts-mode
   :defer t
+  :hook
+  (ts-tsx-mode . (lambda ()
+                   (setq-local evil-shift-width 4)))
   :config
   (map!
    :map tsx-ts-mode-map
    :desc "wrap in tag"
    :localleader
-   "w" (cmd! 
-        (defun ++treesit-node-region (node)
-          (cons (copy-marker (treesit-node-start node))
-                (copy-marker (treesit-node-end node))))
+   "w" (defun ++tsx-change-tag (new-jsx-identifier)
+         (interactive "s New JSX tag: ")
+         (defun ++treesit-node-region (node)
+           (cons (copy-marker (treesit-node-start node))
+                 (copy-marker (treesit-node-end node))))
 
-        (let ((node (treesit-node-at (point) 'tsx)))
+         (let ((node (treesit-node-at (point) 'tsx)))
 
-          (while (not (member (treesit-node-type node)
-                              '("jsx_self_closing_element" "jsx_element")))
-            (setq node (treesit-node-parent node)))
+           (while (not (member (treesit-node-type node)
+                               '("jsx_self_closing_element" "jsx_element")))
+             (setq node (treesit-node-parent node)))
 
-          (let* ((jsx-region (++treesit-node-region node))
-                 (new-jsx-identifier (read-from-minibuffer "New JSX tag: ")))
-            (cl-destructuring-bind (start . end) jsx-region
-              (save-excursion
-                (goto-char start)
-                (insert "<" new-jsx-identifier ">")
-                (goto-char end)
-                (insert "</" new-jsx-identifier ">")))))))
+           (let* ((jsx-region (++treesit-node-region node)))
+             (cl-destructuring-bind (start . end) jsx-region
+               (save-excursion
+                 (goto-char start)
+                 (insert "<" new-jsx-identifier ">")
+                 (goto-char end)
+                 (insert "</" new-jsx-identifier ">")))))))
 
   (map!
    :map tsx-ts-mode-map
@@ -454,55 +461,54 @@
    :map tsx-ts-mode-map
    :desc "change tag"
    :localleader
-   "c" (cmd!
-        (defun ++treesit-node-region (node)
-          (cons (copy-marker (treesit-node-start node))
-                (copy-marker (treesit-node-end node))))
+   "c" (defun ++tsx-change-tag (new-jsx-identifier)
+         (interactive "s New JSX tag: ")
+         (defun ++treesit-node-region (node)
+           (cons (copy-marker (treesit-node-start node))
+                 (copy-marker (treesit-node-end node))))
 
-        (let ((node (treesit-node-at (point) 'tsx)))
-          (while (not (member (treesit-node-type node)
-                              '("jsx_self_closing_element" "jsx_element")))
-            (setq node (treesit-node-parent node)))
+         (let ((node (treesit-node-at (point) 'tsx)))
+           (while (not (member (treesit-node-type node)
+                               '("jsx_self_closing_element" "jsx_element")))
+             (setq node (treesit-node-parent node)))
 
-          (pcase (treesit-node-type node)
-            ("jsx_self_closing_element"
-             (let* ((open-identifier-region (-> node
-                                                (treesit-node-child-by-field-name "name")
-                                                (++treesit-node-region)))
-                    (new-jsx-identifier (read-from-minibuffer "New JSX tag: ")))
+           (pcase (treesit-node-type node)
+             ("jsx_self_closing_element"
+              (let* ((open-identifier-region (-> node
+                                                 (treesit-node-child-by-field-name "name")
+                                                 (++treesit-node-region))))
 
-               (cl-destructuring-bind (start . end) open-identifier-region
-                 (save-excursion
-                   (delete-region start end)
-                   (goto-char start)
-                   (insert new-jsx-identifier)))
+                (cl-destructuring-bind (start . end) open-identifier-region
+                  (save-excursion
+                    (delete-region start end)
+                    (goto-char start)
+                    (insert new-jsx-identifier)))
 
-               (call-interactively #'+format/buffer)))
+                (call-interactively #'+format/buffer)))
 
-            ("jsx_element"
-             (let* ((open-identifier-region (-> node
-                                                (treesit-node-child-by-field-name "open_tag")
-                                                (treesit-node-child-by-field-name "name")
-                                                (++treesit-node-region)))
-                    (close-identifier-region (-> node
-                                                 (treesit-node-child-by-field-name "close_tag")
+             ("jsx_element"
+              (let* ((open-identifier-region (-> node
+                                                 (treesit-node-child-by-field-name "open_tag")
                                                  (treesit-node-child-by-field-name "name")
                                                  (++treesit-node-region)))
-                    (new-jsx-identifier (read-from-minibuffer "New JSX tag: ")))
+                     (close-identifier-region (-> node
+                                                  (treesit-node-child-by-field-name "close_tag")
+                                                  (treesit-node-child-by-field-name "name")
+                                                  (++treesit-node-region))))
 
-               (cl-destructuring-bind (start . end) open-identifier-region
-                 (save-excursion
-                   (delete-region start end)
-                   (goto-char start)
-                   (insert new-jsx-identifier)))
-               
-               (cl-destructuring-bind (start . end) close-identifier-region
-                 (save-excursion
-                   (delete-region start end)
-                   (goto-char start)
-                   (insert new-jsx-identifier)))
+                (cl-destructuring-bind (start . end) open-identifier-region
+                  (save-excursion
+                    (delete-region start end)
+                    (goto-char start)
+                    (insert new-jsx-identifier)))
+                
+                (cl-destructuring-bind (start . end) close-identifier-region
+                  (save-excursion
+                    (delete-region start end)
+                    (goto-char start)
+                    (insert new-jsx-identifier)))
 
-               (call-interactively #'+format/buffer))))))))
+                (call-interactively #'+format/buffer))))))))
 
 
 (use-package! pixel-scroll
@@ -666,11 +672,6 @@
 ;; Pretty sure this did nothing to begin with.
 ;; (use-package! typescript-mode
 ;;   :mode ("tailwind.config.ts" . typescript-mode))
-
-(use-package! typescript-ts-mode
-  :hook
-  (ts-tsx-mode . (lambda ()
-                   (setq-local evil-shift-width 2))))
 
 ;; This has been more annoying than not =(.
 (use-package! persp-mode
