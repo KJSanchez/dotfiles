@@ -3,6 +3,7 @@
 (require 'treesit)
 (require 'aidermacs nil t)
 (require 'mermaid nil t)
+(require 'graphql-mode nil t)
 
 (when (modulep! :tools tree-sitter)
   (when (modulep! :lang javascript)
@@ -44,13 +45,15 @@
     (warn! "mermaid-cli is not installed.")))
 
 
-
 ;; TODO: this is giving a false positive.
 ;; (unless (find-font (font-spec :family "Fira Code"))
 ;;   (warn! "fira code font not found."))
 
 
-(when (featurep 'markdown-mode))
-(unless (exececultable-find "mdx-language-server")
+(unless (executable-find "mdx-language-server")
   (warn! "mdx-language-server is not installed."))
+
+(when (featurep 'graphql-mode)
+  (unless (executable-find "graphql-cli")
+    (warn! "graphql-cli is not installed.")))
 

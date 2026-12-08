@@ -24,8 +24,9 @@
 ;; - `map!' for binding new keys
 
 
-(global-visual-line-mode 1)
-(setq initial-major-mode 'emacs-lisp-mode)
+(setopt global-visual-line-mode t)
+(setopt initial-major-mode 'emacs-lisp-mode)
+
 (set-frame-parameter nil 'fullscreen 'maximized)
 (load! "lib.el" doom-user-dir t)
 
@@ -40,6 +41,41 @@
  :leader
  :desc "find-function-on-key"
  "f F" #'find-function-on-key)
+
+
+
+;; (use-package mdx-mode
+;;   :init (add-load-path! (file-name-concat doom-user-dir "lisp"))
+;;   :mode ("\\.mdx\\'" . mdx-mode)
+;;   :config
+;;   (setf
+;;    (alist-get 'mdx-mode eglot-server-programs nil nil 'equal)
+;;    (lambda (&optional _interactive)
+;;      (let* ((root (project-root (project-current)))
+;;             (tsdk (expand-file-name "node_modules/typescript/lib" root)))
+;;        `("mdx-language-server" "--stdio"
+;;          :initializationOptions (:typescript (:enabled t :tsdk ,tsdk)))))))
+
+;; ;; TODO: drop mdx-mode and instead use rass.
+;; (use-package! markdown-mode
+;;   :config
+;;   (setf
+;;    (alist-get 'markdown-mode eglot-server-programs nil nil 'equal)
+;;    `("rass"
+;;      "--" "mdx-language-server" "--stdio"
+;;      "--" "eslint-lsp" "--stdio")))
+;; ;; "--" "tailwindcss-language-server" "--stdio")))
+
+
+;; TODO: SPC p F should get or create a workspace for the file.
+
+;; (use-package doom-lib
+;;   :config
+;;   (map!
+;;    :leader
+;;    "p F" (defun +doom/find-file-in-other-project ()
+;;            (call-interactively #'doom/find-file-in-other-project)
+;;            (++workspace/new))))
 
 
 (use-package! tab-bar
@@ -102,6 +138,13 @@
   :custom
   (pdf-view-display-size 'fit-height))
 
+(use-package! csharp-mode
+  :defer t
+  :init
+  (set-tree-sitter! 'csharp-mode 'csharp-ts-mode))
+
+(use-package! nxml-mode
+  :mode ("\\.csproj\\'" . nxml-mode))
 
 ;; TODO: this shouldn't hook into direnv-mode.
 (use-package! direnv
@@ -120,9 +163,7 @@
   :custom
   (lsp-signature-auto-activate nil)
   :config
-  (map! :leader
-        :n
-        "k" #'lsp-ui-doc-glance))
+  (map! :leader :n "k" #'lsp-ui-doc-glance))
 
 (use-package! lsp-tailwindcss
   :defer t
@@ -139,29 +180,44 @@
   :custom
   (magit-git-toolbelt-key "."))
 
+(use-package! evil-snipe
+  :config
+  (add-to-list 'evil-snipe-disabled-modes 'magit-status-mode))
+
 (use-package! eglot
   :custom
   ;; pretty sure this is set to 0 for some reason.
   (eglot-events-buffer-config '(:size 2000000 :format full))
   :config
-  (map!
-   :leader
-   :prefix ("r" . "refactor")
-   "r" #'refactor-rename)
-  (map! :leader
-        :n
-        "k" #'eldoc-box-help-at-point)
+
+  (map! :leader :prefix ("r" . "refactor") "r" #'refactor-rename)
+  (map! :leader :n "k" #'eldoc-box-help-at-point)
 
   (add-hook 'eglot-managed-mode-hook
             (defun disable-eglot-inlay-hints-mode ()
               (eglot-inlay-hints-mode -1)))
+
+  (setf (alist-get '(csharp-mode csharp-ts-mode) eglot-server-programs nil nil 'equal) '("csharp-ls" "--solution" "apps/cms/KhovOptimizely.sln"))
 
   (setf
    (alist-get '(tsx-ts-mode typescript-ts-mode) eglot-server-programs nil nil 'equal)
    '("rass"
      "--" "typescript-language-server" "--stdio"
      "--" "eslint-lsp" "--stdio")))
-;; "--" "tailwindcss-language-server" "--stdio")))
+
+
+
+(use-package! view
+  :config
+  (map! :map view-mode-map
+        "ESC" nil
+        "j" #'View-scroll-line-forward
+        "k" #'View-scroll-line-backward
+        "G" #'View-scroll-to-buffer-end
+        "q" nil
+        "e" nil))
+
+
 
 (use-package! orderless
   :defer t
@@ -233,11 +289,14 @@
 
 (use-package! doom-modeline
   :custom
+  (doom-modeline-battery nil)
+  (doom-modeline-icon nil)
   (doom-modeline-display-default-persp-name t)
   :config
-  (doom-modeline-def-modeline 'main
-    '(bar buffer-info)
-    '(misc-info minor-modes check major-mode))
+  (doom-modeline-set-modeline 'minimal)
+  ;; (doom-modeline-def-modeline 'main
+  ;;   '(bar buffer-info)
+  ;;   '(misc-info minor-modes check major-mode))
   (map! :leader
         :desc "toggle modeline"
         "t m" #'hide-mode-line-mode
@@ -250,9 +309,8 @@
   (org-startup-folded 'showall)
   (org-directory "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/org/")
   (org-default-notes-file "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/org/worklog.org")
-
-  ;; (org-refile-targets '(()))
   :config
+
   (map!
    :leader
    :desc "Open notes"
@@ -266,11 +324,35 @@
   (map!
    :map org-mode-map
    :localleader
-   "a" #'org-fold-show-all))
+   "a" #'org-fold-show-all)
+
+  (map! :map org-mode-map :i "M-RET" #'evil-ret)
+  (map! :map org-mode-map :i "RET" #'org-meta-return)
+  (map! :map org-mode-map :localleader "r" #'org-refile)
+  (map! :map org-mode-map :localleader "a" #'org-fold-show-all))
+
+
+;; (map!
+;;  :map org-mode-map
+;;  :n
+;;  "<" (defun ++org-shift-left ()
+;;        (interactive)
+;;        (cond ((org-at-heading-p) (org-do-promote)
+;;               nil))))
+
+;; (map!
+;;  :map org-mode-map
+;;  :n
+;;  ">" (defun ++org-shift-right ()
+;;        (interactive)
+;;        (cond ((org-at-heading-p) (org-do-demote)
+;;               (org-at-item-p) (org-indent-item)
+;;               nil))))
+
 
 (use-package! yaml-mode
   :custom
-  (yaml-indent-offset 4))
+  (yaml-indent-offset 2))
 
 
 (use-package! apheleia
@@ -412,6 +494,7 @@
   (ts-tsx-mode . (lambda ()
                    (setq-local evil-shift-width 4)))
   :config
+  (add-to-list 'auto-mode-alist '("\\.prettierrc\\'" . json-ts-mode))
   (map!
    :map tsx-ts-mode-map
    :desc "wrap in tag"
@@ -515,12 +598,11 @@
   (pixel-scroll-precision-use-momentum t))
 
 
-;; (after! init
-(defun ++doom-init-ui ()
-  (setopt doom-font (font-spec :family "Fira Code" :weight 'medium :size 13))
-  (setopt doom-theme 'doom-spacegrey)
-  (call-interactively #'doom/reload-theme))
-;; (add-hook 'doom-init-ui-hook #'++doom-init-ui)
+;; (add-hook! 'doom-init-ui-hook
+;;   (defun ++doom-init-ui ()
+;;     (setopt doom-font (font-spec :family "Fira Code" :weight 'medium :size 13))
+;;     (setopt doom-theme 'doom-spacegrey)
+;;     (call-interactively #'doom/reload-theme)))
 
 ;; TODO: figure out how to get these to fire after the ui has loaded.
 (setopt doom-font (font-spec :family "Fira Code" :weight 'medium :size 13))
@@ -703,15 +785,15 @@
   (map!
    :leader
    :desc "Create workspace here"
-   "TAB n" (cmd!
-            (condition-case _
+   "TAB n" (defun ++workspace/new ()
+             (condition-case _
+                 (progn
+                   (+workspace/new (projectile-project-name) t)
+                   (+workspace/display))
+               (error
                 (progn
-                  (+workspace/new (projectile-project-name) t)
-                  (+workspace/display))
-              (error
-               (progn
-                 (+workspace-switch (projectile-project-name) t)
-                 (+workspace/display))))))
+                  (+workspace-switch (projectile-project-name) t)
+                  (+workspace/display))))))
   (map!
    :leader
    :desc "Switch to last workspace"
@@ -764,3 +846,4 @@
 ;;
 ;; Relevant functions
 ;; (+workspace/display)
+
