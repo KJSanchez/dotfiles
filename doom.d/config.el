@@ -39,7 +39,7 @@
 (map!
  :leader
  :desc "find-function-on-key"
- "m g f" #'find-function-on-key)
+ "f F" #'find-function-on-key)
 
 
 (use-package! tab-bar
@@ -77,14 +77,6 @@
  :leader
  :desc "delete frame"
  "q f" #'delete-frame)
-
-(map!
- :leader
- :n
- :desc "search notes"
- "n s" (cmd!
-        (let ((default-directory org-directory))
-          (call-interactively #'+ivy/project-search))))
 
 (map!
  :leader
@@ -253,6 +245,7 @@
         "t M" #'global-hide-mode-line-mode))
 
 (use-package! org
+  :hook (org-mode-hook . org-indent-mode)
   :custom
   (org-startup-folded 'showall)
   (org-directory "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/org/")
@@ -260,6 +253,12 @@
 
   ;; (org-refile-targets '(()))
   :config
+  (map!
+   :leader
+   :desc "Open notes"
+   "n f" (cmd!
+          (find-file org-default-notes-file)))
+  
   (map!
    :map org-mode-map
    :localleader
