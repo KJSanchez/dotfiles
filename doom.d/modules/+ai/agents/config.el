@@ -1,4 +1,4 @@
-;;; doom.d/modules/ai/agents.el -*- lexical-binding: t; -*-
+;;; +ai/agents/config.el -*- lexical-binding: t; -*-
 
 
 (use-package! copilot

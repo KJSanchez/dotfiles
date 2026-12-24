@@ -1,4 +1,4 @@
-;;; doom.d/modules/config/default.el -*- lexical-binding: t; -*-
+;;; +config/default/config.el -*- lexical-binding: t; -*-
 
 
 (when (modulep! :config default)

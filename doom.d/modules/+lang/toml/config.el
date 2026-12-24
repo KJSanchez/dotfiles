@@ -1,4 +1,4 @@
-;;; doom.d/modules/lang/toml.el -*- lexical-binding: t; -*-
+;;; +lang/toml/config.el -*- lexical-binding: t; -*-
 
 (use-package! conf-toml-mode
   :defer t

@@ -1,3 +1,5 @@
+;;; +lang/python/config.el -*- lexical-binding: t; -*-
+
 (use-package! python-coverage
   :defer t
   :config

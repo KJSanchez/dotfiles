@@ -1,4 +1,4 @@
-;;; doom.d/modules/ui/modeline.el -*- lexical-binding: t; -*-
+;;; +ui/modeline/config.el -*- lexical-binding: t; -*-
 
 (use-package! doom-modeline
   :custom

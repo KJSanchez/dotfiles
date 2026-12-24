@@ -1,4 +1,4 @@
-;;; doom.d/modules/editor/format.el -*- lexical-binding: t; -*-
+;;; +editor/format/config.el -*- lexical-binding: t; -*-
 
 (use-package! apheleia
   :config

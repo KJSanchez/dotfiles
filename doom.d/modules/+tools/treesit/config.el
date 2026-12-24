@@ -1,4 +1,4 @@
-;;; doom.d/modules/tools/treesit.el -*- lexical-binding: t; -*-
+;;; +tools/treesit/config.el -*- lexical-binding: t; -*-
 
 
 (use-package! treesit-auto

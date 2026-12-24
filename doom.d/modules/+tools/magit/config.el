@@ -1,4 +1,4 @@
-;;; doom.d/modules/magit.el -*- lexical-binding: t; -*-
+;;; +tools/magit/config.el -*- lexical-binding: t; -*-
 
 
 (use-package! magit

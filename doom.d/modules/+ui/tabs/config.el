@@ -1,4 +1,4 @@
-;;; doom.d/lisp/tab-bar.el -*- lexical-binding: t; -*-
+;;; +ui/tabs/config.el -*- lexical-binding: t; -*-
 
 
 (use-package! tab-bar

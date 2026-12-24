@@ -1,4 +1,4 @@
-;;; doom.d/modules/markdown.el -*- lexical-binding: t; -*-
+;;; +lang/markdown/config.el -*- lexical-binding: t; -*-
 
 ;; (use-package mdx-mode
 ;;   :init (add-load-path! (file-name-concat doom-user-dir "lisp"))

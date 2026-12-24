@@ -1,4 +1,4 @@
-;;; doom.d/modules/cc.el -*- lexical-binding: t; -*-
+;;; +lang/cc/config.el -*- lexical-binding: t; -*-
 
 
 (use-package! cc-mode

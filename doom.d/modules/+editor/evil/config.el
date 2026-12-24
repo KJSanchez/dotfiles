@@ -1,4 +1,4 @@
-;;; doom.d/modules/editor/evil.el -*- lexical-binding: t; -*-
+;;; +editor/evil/config.el -*- lexical-binding: t; -*-
 
 
 (use-package! evil-snipe

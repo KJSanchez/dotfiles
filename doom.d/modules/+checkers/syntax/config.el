@@ -1,4 +1,4 @@
-;;; doom.d/modules/checkers/syntax.el -*- lexical-binding: t; -*-
+;;; +checkers/syntax/config.el -*- lexical-binding: t; -*-
 
 
 (use-package! flycheck

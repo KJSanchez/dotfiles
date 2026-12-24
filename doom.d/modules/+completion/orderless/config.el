@@ -1,4 +1,4 @@
-;;; doom.d/modules/completion/orderless.el -*- lexical-binding: t; -*-
+;;; +completion/orderless/config.el -*- lexical-binding: t; -*-
 
 
 (use-package! orderless

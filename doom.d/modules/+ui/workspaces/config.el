@@ -1,4 +1,4 @@
-;;; doom.d/modules/ui/workspaces.el -*- lexical-binding: t; -*-
+;;; +ui/workspaces/config.el -*- lexical-binding: t; -*-
 
 
 (map!

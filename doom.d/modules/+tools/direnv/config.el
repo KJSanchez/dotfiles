@@ -1,4 +1,4 @@
-;;; doom.d/modules/tools/direnv.el -*- lexical-binding: t; -*-
+;;; +tools/direnv/config.el -*- lexical-binding: t; -*-
 
 
 ;; TODO: this shouldn't hook into direnv-mode.

@@ -1,4 +1,4 @@
-;;; doom.d/modules/typescript.el -*- lexical-binding: t; -*-
+;;; +lang/typescript/config.el -*- lexical-binding: t; -*-
 
 
 (use-package! typescript-ts-mode

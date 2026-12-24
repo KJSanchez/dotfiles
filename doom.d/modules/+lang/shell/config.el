@@ -1,4 +1,4 @@
-;;; doom.d/modules/lang/shell.el -*- lexical-binding: t; -*-
+;;; +lang/shell/config.el -*- lexical-binding: t; -*-
 
 
 

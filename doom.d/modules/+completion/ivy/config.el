@@ -1,4 +1,4 @@
-;;; ivy.el --- Description -*- lexical-binding: t; -*-
+;;; +completion/ivy/config.el -*- lexical-binding: t; -*-
 
 (map!
  :after ivy
