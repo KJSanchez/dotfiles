@@ -81,7 +81,9 @@
 
        :+lang
        cc
+       cucumber
        markdown
+       visual-basic
        python
        shell
        toml
@@ -90,7 +92,7 @@
 
        :+tools
        direnv
-       magit
+       (magit +toolbelt)
        treesit
 
        :+ui
