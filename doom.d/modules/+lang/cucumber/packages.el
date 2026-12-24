@@ -1,4 +1,7 @@
-;; -*- no-byte-compile: t; -*-
-;;; doom.d/modules/+lang/cucumber/packages.el
+;;; -*- lexical-binding: t; -*-
 
+
+(package! feature-mode
+  :recipe (:host github
+           :repo "freesteph/cucumber.el"))
 
