@@ -51,14 +51,6 @@
 (load! "modules/ui/tabs.el" doom-user-dir t)
 (load! "modules/ui/workspaces.el" doom-user-dir t)
 
-
-(set-popup-rule! '(major-mode . helpful-mode) :height .5 :select t)
-(set-popup-rule! '(major-mode . help-mode) :height .5 :select t)
-(set-popup-rule! '(major-mode . imenu-list-major-mode) :side 'right :width 50 :select t)
-(set-popup-rule! '(major-mode . compilation-mode) :select nil :width .5 :side 'right)
-
-(add-to-list 'auto-mode-alist '("\\.ignore\\'" . gitignore-mode))
-
 (map!
  :leader
  :desc "find-function-on-key"
@@ -77,15 +69,6 @@
 
 (map!
  :leader
- "h h" #'+popup/restore)
-
-(map!
- :leader
- :desc "delete frame"
- "q f" #'delete-frame)
-
-(map!
- :leader
  :n
  :desc "Browse .local"
  "s E" (cmd!
@@ -94,13 +77,6 @@
           (call-interactively #'+ivy/project-search-from-cwd)))
  :desc "Browse dotfiles"
  "f p" (cmd! (doom-project-find-file "~/codez/dotfiles")))
-
-(map!
- :after ivy
- :map ivy-minibuffer-map
- "M-n" #'+ivy/woccur
- "," #'ivy-next-line
- "<" #'ivy-previous-line)
 
 (use-package pdf-tools
   :defer t
@@ -124,8 +100,6 @@
         "G" #'View-scroll-to-buffer-end
         "q" nil
         "e" nil))
-
-(load! "modules/completion/orderless.el" doom-user-dir t)
 
 (use-package! restclient
   :defer t

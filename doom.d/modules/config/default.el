@@ -62,3 +62,20 @@
 
 
 (add-hook! 'dired-mode-hook #'dired-hide-details-mode)
+
+
+(set-popup-rule! '(major-mode . helpful-mode) :height .5 :select t)
+(set-popup-rule! '(major-mode . help-mode) :height .5 :select t)
+(set-popup-rule! '(major-mode . imenu-list-major-mode) :side 'right :width 50 :select t)
+(set-popup-rule! '(major-mode . compilation-mode) :select nil :width .5 :side 'right)
+
+(add-to-list 'auto-mode-alist '("\\.ignore\\'" . gitignore-mode))
+
+(map!
+ :leader
+ "h h" #'+popup/restore)
+
+(map!
+ :leader
+ :desc "delete frame"
+ "q f" #'delete-frame)
