@@ -119,13 +119,7 @@
 (map!
  :when (modulep! :editor evil)
  :leader
- :desc "Switch to last buffer"
  "l" #'evil-switch-to-windows-last-buffer)
-
-(map!
- :leader
- "c x"
- #'+default/diagnostics)
 
 ;; (map!
 ;;  :leader
@@ -136,11 +130,9 @@
 ;;      (select-frame-set-input-focus frame)
 ;;      (+default/diagnostics))))
 
-
 (map!
  :when (modulep! :checkers syntax)
  :leader
- :desc "global flycheck mode"
  "t z" #'global-flycheck-mode)
 
 (map!
@@ -150,30 +142,11 @@
  "c C" #'+ivy/compile)
 
 (map!
- :leader
- "s m" #'+default/search-project-for-symbol-at-point)
-
-(map! :leader
-      :desc "recompile"
-      "c c" #'recompile)
-
-(map!
  :when (modulep! :tools make)
  :leader
  :desc "+make/run"
  "c r" #'+make/run
- :desc "+make/run-last"
  "c l" #'+make/run-last)
-
-(map! :leader "w o" #'delete-other-windows)
-
-(map!
- :map compilation-mode-map
- :n "q" #'quit-window)
-
-(map! :leader
-      :desc "global visual line mode"
-      "t w" #'global-visual-line-mode)
 
 ;; (add-hook! 'doom-init-ui-hook
 ;;   (defun ++doom-init-ui ()
@@ -219,11 +192,6 @@
   :custom
   (projectile-project-search-path '("~/codez/" "~/open-source/")))
 
-(use-package! neotree
-  :defer t
-  :custom
-  (neo-show-hidden-files nil))
-
 ;; TODO set a smaller font in the imenu buffer.
 ;; Key mapping to
 ;; accept keystroke
@@ -247,10 +215,6 @@
  :map wgrep-mode-map
  "M-n" (cmd!
         (evil-ex (format "%%s/%s" (ivy-state-text ivy-last)))))
-
-(map!
- :leader
- "t F" #'toggle-frame-maximized)
 
 ;; TODO: add stuff for flycheck.
 ;; TODO: figure out how to have project-wide *problems* buffer, akin to vscode.

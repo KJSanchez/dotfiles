@@ -7,3 +7,4 @@
   :custom
   (pdf-view-display-size 'fit-height))
 
+

@@ -1,11 +1,10 @@
 ;;; +config/default/config.el -*- lexical-binding: t; -*-
 
 
-(when (modulep! :config default)
-  (map!
-   :leader
-   "f y" #'+default/yank-buffer-path-relative-to-project
-   "f Y" #'+default/yank-buffer-path))
+(map!
+ :leader
+ "f y" #'+default/yank-buffer-path-relative-to-project
+ "f Y" #'+default/yank-buffer-path)
 
 (map! :leader
       :desc "imenu"
@@ -53,16 +52,13 @@
   :config
   (map!
    :leader
-   :desc "doom/describe-active-minor-mode"
    "h m" #'doom/describe-active-minor-mode)
   (map!
    :leader
-   :desc "doom/describe-active-minor-mode"
    "h M" #'describe-mode))
 
 
 (add-hook! 'dired-mode-hook #'dired-hide-details-mode)
-
 
 (set-popup-rule! '(major-mode . helpful-mode) :height .5 :select t)
 (set-popup-rule! '(major-mode . help-mode) :height .5 :select t)
@@ -77,10 +73,38 @@
 
 (map!
  :leader
- :desc "delete frame"
  "q f" #'delete-frame)
 
 (map!
  :leader
- :desc "find-function-on-key"
  "f F" #'find-function-on-key)
+
+
+(map!
+ :leader
+ "c x"
+ #'+default/diagnostics)
+
+(map! :leader "w o" #'delete-other-windows)
+
+
+(map!
+ :map compilation-mode-map
+ :n "q" #'quit-window)
+
+
+(map!
+ :leader
+ "s m" #'+default/search-project-for-symbol-at-point)
+
+(map! :leader
+      :desc "recompile"
+      "c c" #'recompile)
+
+(map!
+ :leader
+ "t F" #'toggle-frame-maximized)
+
+(map! :leader
+      "t w" #'global-visual-line-mode)
+
