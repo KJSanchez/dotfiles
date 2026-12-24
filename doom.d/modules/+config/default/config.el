@@ -107,3 +107,13 @@
         :localleader
         :desc "restclient-http-send-current-stay-in-window"
         "e" #'restclient-http-send-current-stay-in-window))
+
+(use-package! view
+  :config
+  (map! :map view-mode-map
+        "ESC" nil
+        "j" #'View-scroll-line-forward
+        "k" #'View-scroll-line-backward
+        "G" #'View-scroll-to-buffer-end
+        "q" nil
+        "e" nil))
