@@ -37,6 +37,7 @@
 (load! "modules/lang/cc.el" doom-user-dir t)
 (load! "modules/tools/magit.el" doom-user-dir t)
 (load! "modules/tools/tabs.el" doom-user-dir t)
+(load! "modules/yaml.el" doom-user-dir t)
 
 (set-popup-rule! '(major-mode . helpful-mode) :height .5 :select t)
 (set-popup-rule! '(major-mode . help-mode) :height .5 :select t)
@@ -50,30 +51,8 @@
  :desc "find-function-on-key"
  "f F" #'find-function-on-key)
 
-;; (use-package mdx-mode
-;;   :init (add-load-path! (file-name-concat doom-user-dir "lisp"))
-;;   :mode ("\\.mdx\\'" . mdx-mode)
-;;   :config
-;;   (setf
-;;    (alist-get 'mdx-mode eglot-server-programs nil nil 'equal)
-;;    (lambda (&optional _interactive)
-;;      (let* ((root (project-root (project-current)))
-;;             (tsdk (expand-file-name "node_modules/typescript/lib" root)))
-;;        `("mdx-language-server" "--stdio"
-;;          :initializationOptions (:typescript (:enabled t :tsdk ,tsdk)))))))
-
-;; ;; TODO: drop mdx-mode and instead use rass.
-;; (use-package! markdown-mode
-;;   :config
-;;   (setf
-;;    (alist-get 'markdown-mode eglot-server-programs nil nil 'equal)
-;;    `("rass"
-;;      "--" "mdx-language-server" "--stdio"
-;;      "--" "eslint-lsp" "--stdio")))
-;; ;; "--" "tailwindcss-language-server" "--stdio")))
-
-
 ;; TODO: SPC p F should get or create a workspace for the file.
+
 
 ;; (use-package doom-lib
 ;;   :config
@@ -82,7 +61,6 @@
 ;;    "p F" (defun +doom/find-file-in-other-project ()
 ;;            (call-interactively #'doom/find-file-in-other-project)
 ;;            (++workspace/new))))
-
 
 (map!
  :leader
@@ -117,72 +95,12 @@
   :custom
   (pdf-view-display-size 'fit-height))
 
-(use-package! csharp-mode
-  :defer t
-  :init
-  (set-tree-sitter! 'csharp-mode 'csharp-ts-mode))
-
-(use-package! nxml-mode
-  :mode ("\\.csproj\\'" . nxml-mode))
-
 ;; TODO: this shouldn't hook into direnv-mode.
 (use-package! direnv
   :config
   (add-hook! 'direnv-mode-hook 
     (defun direnv-allow--onsave ()
       (add-hook! 'after-save-hook :local #'direnv-allow))))
-
-(use-package! treesit-auto
-  :custom
-  (treesit-auto-langs '(bash c cmake cpp css dockerfile html javascript json make markdown python rust sql toml tsx typescript yaml))
-  (treesit-auto-install t))
-
-(use-package! lsp-mode
-  :defer t
-  :custom
-  (lsp-signature-auto-activate nil)
-  :config
-  (map! :leader :n "k" #'lsp-ui-doc-glance))
-
-(use-package! lsp-tailwindcss
-  :defer t
-  :custom
-  (lsp-eldoc-enable-hover nil)
-  (lsp-tailwindcss-add-on-mode t))
-
-(use-package! magit-git-toolbelt
-  :defer t
-  :config
-  (map! :leader
-        :desc "magit-git-toolbelt"
-        "g >" #'magit-git-toolbelt)
-  :custom
-  (magit-git-toolbelt-key "."))
-
-(use-package! evil-snipe
-  :config
-  (add-to-list 'evil-snipe-disabled-modes 'magit-status-mode))
-
-(use-package! eglot
-  :custom
-  ;; pretty sure this is set to 0 for some reason.
-  (eglot-events-buffer-config '(:size 2000000 :format full))
-  :config
-
-  (map! :leader :prefix ("r" . "refactor") "r" #'refactor-rename)
-  (map! :leader :n "k" #'eldoc-box-help-at-point)
-
-  (add-hook 'eglot-managed-mode-hook
-            (defun disable-eglot-inlay-hints-mode ()
-              (eglot-inlay-hints-mode -1)))
-
-  (setf (alist-get '(csharp-mode csharp-ts-mode) eglot-server-programs nil nil 'equal) '("csharp-ls" "--solution" "apps/cms/KhovOptimizely.sln"))
-
-  (setf
-   (alist-get '(tsx-ts-mode typescript-ts-mode) eglot-server-programs nil nil 'equal)
-   '("rass"
-     "--" "typescript-language-server" "--stdio"
-     "--" "eslint-lsp" "--stdio")))
 
 (use-package! view
   :config
@@ -193,7 +111,6 @@
         "G" #'View-scroll-to-buffer-end
         "q" nil
         "e" nil))
-
 
 (use-package! orderless
   :defer t
@@ -213,71 +130,10 @@
 ;;   :config
 ;;   refactor)
 
-(use-package! tabspaces
-  :defer t
-  :config
-  (map! :leader
-        :n
-        :desc "tab-bar-close-tab"
-        "w g d" #'tab-bar-close-tab)
-  (map! :leader
-        :n
-        :desc "tabspaces-mode"
-        "t t" (cmd! (if tabspaces-mode
-                        (progn
-                          (tabspaces-save-session)
-                          (tab-bar-mode -1)
-                          (tabspaces-mode nil))
-                      (tab-bar-mode)
-                      (tabspaces-mode 1)
-                      (tabspaces-restore-session)))))
-
 (use-package! eldoc
   :defer t
   :config
   (remove-hook 'eldoc-display-functions #'eldoc-display-in-echo-area))
-
-(use-package! copilot
-  :defer t
-  :hook ((emacs-lisp-mode . copilot-mode)
-         (json-mode . copilot-mode)
-         (json-ts-mode . copilot-mode)
-         (yaml-mode . copilot-mode)
-         (yaml-ts-mode . copilot-mode)
-         (conf-mode . copilot-mode)
-         (python-mode . copilot-mode)
-         (python-ts-mode . copilot-mode)
-         (typescript-mode . copilot-mode)
-         (typescript-ts-mode . copilot-mode)
-         (markdown-mode . copilot-mode)
-         (bash-ts-mode . copilot-mode)
-         (sh-mode . copilot-mode)
-         (c++-mode . copilot-mode))
-  :bind (:map copilot-completion-map
-              ("<tab>" . 'copilot-accept-completion)
-              ("TAB" . 'copilot-accept-completion)
-              ("C-TAB" . 'copilot-accept-completion-by-word)
-              ("C-<tab>" . 'copilot-accept-completion-by-word))
-  :custom
-  (copilot-max-char -1)
-  (copilot-indent-offset-warning-disable t)
-  (copilot-node-executable "node"))
-
-(use-package! doom-modeline
-  :custom
-  (doom-modeline-battery nil)
-  (doom-modeline-icon nil)
-  (doom-modeline-display-default-persp-name t)
-  :config
-  (doom-modeline-set-modeline 'minimal)
-  ;; (doom-modeline-def-modeline 'main
-  ;;   '(bar buffer-info)
-  ;;   '(misc-info minor-modes check major-mode))
-  (map! :leader
-        :desc "toggle modeline"
-        "t m" #'hide-mode-line-mode
-        :desc "global hide toggle modeline"
-        "t M" #'global-hide-mode-line-mode))
 
 (use-package! org
   :hook (org-mode-hook . org-indent-mode)
@@ -326,33 +182,6 @@
 ;;               nil))))
 
 
-(load! "modules/yaml.el" doom-user-dir t)
-
-(use-package! apheleia
-  :config
-  (setf (alist-get 'markdown-mode apheleia-mode-alist nil nil 'equal) 'prettier))
-
-(use-package! evil
-  :custom
-  (evil-shift-width 4)
-  (evil-escape-key-sequence "kj")
-  :config
-  ;; TODO: figure out how to use emacs as a pager and disable evil in it.
-  ;; view-mode might be what I want.
-  ;; (add-to-list 'evil-emacs-state-modes 'view-mode) 
-  (add-hook 'emacs-lisp-mode-hook
-            (defun set-evil-shift-width ()
-              (setq-local evil-shift-width 2))))
-
-;; (map! :after evil
-;;       :leader
-;;       :n
-;;       :desc "++window-vsplit"
-;;       "w v" (cmd!
-;;              (split-window-right)
-;;              (other-window 1)
-;;              (switch-to-buffer (other-buffer))
-;;              (other-window 1)))
 
 (map!
  :when (modulep! :editor evil)

@@ -28,3 +28,25 @@
   (setq tab-bar-tabs-function #'++tab-bar-tabs))
 
 
+
+
+(use-package! tabspaces
+  :defer t
+  :config
+  (map! :leader
+        :n
+        :desc "tab-bar-close-tab"
+        "w g d" #'tab-bar-close-tab)
+  (map! :leader
+        :n
+        :desc "tabspaces-mode"
+        "t t" (cmd! (if tabspaces-mode
+                        (progn
+                          (tabspaces-save-session)
+                          (tab-bar-mode -1)
+                          (tabspaces-mode nil))
+                      (tab-bar-mode)
+                      (tabspaces-mode 1)
+                      (tabspaces-restore-session)))))
+
+
