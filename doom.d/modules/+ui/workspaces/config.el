@@ -1,18 +1,5 @@
 ;;; +ui/workspaces/config.el -*- lexical-binding: t; -*-
 
-
-(map!
- :when (and (modulep! :ui workspaces)
-            (modulep! :completion ivy))
- :leader
- :desc "Switch to workspace"
- "TAB TAB" (cmd!
-            (ivy-read "Switch to workspace: "
-                      (+workspace-list-names)
-                      :action #'+workspace-switch
-                      :caller #'+workspace-switch)
-            (+workspace-list-names)))
-
 ;; This has been more annoying than not =(.
 (use-package! persp-mode
   :defer t
@@ -57,7 +44,6 @@
 
   (map!
    :leader
-   :desc "Switch to last workspace"
    "TAB l" #'+workspace/other))
 
 ;; (use-package! projectile

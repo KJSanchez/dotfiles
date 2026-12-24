@@ -98,5 +98,6 @@
 
        :+ui
        modeline
+       dashboard
        tabs
        workspaces)
