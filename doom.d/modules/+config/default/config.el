@@ -99,3 +99,11 @@
   :defer t
   :config
   (remove-hook 'eldoc-display-functions #'eldoc-display-in-echo-area))
+
+(use-package! restclient
+  :defer t
+  :config
+  (map! :map restclient-mode-map
+        :localleader
+        :desc "restclient-http-send-current-stay-in-window"
+        "e" #'restclient-http-send-current-stay-in-window))
