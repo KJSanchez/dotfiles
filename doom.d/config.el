@@ -29,6 +29,12 @@
 
 (set-frame-parameter nil 'fullscreen 'maximized)
 (load! "lib.el" doom-user-dir t)
+(load! "lisp/tab-bar.el" doom-user-dir t)
+(load! "modules/lang/typescript.el" doom-user-dir t)
+(load! "modules/lang/yaml.el" doom-user-dir t)
+(load! "modules/lang/markdown.el" doom-user-dir t)
+(load! "modules/lang/python.el" doom-user-dir t)
+(load! "modules/lang/cc.el" doom-user-dir t)
 
 (set-popup-rule! '(major-mode . helpful-mode) :height .5 :select t)
 (set-popup-rule! '(major-mode . help-mode) :height .5 :select t)
@@ -41,8 +47,6 @@
  :leader
  :desc "find-function-on-key"
  "f F" #'find-function-on-key)
-
-
 
 ;; (use-package mdx-mode
 ;;   :init (add-load-path! (file-name-concat doom-user-dir "lisp"))
@@ -76,33 +80,6 @@
 ;;    "p F" (defun +doom/find-file-in-other-project ()
 ;;            (call-interactively #'doom/find-file-in-other-project)
 ;;            (++workspace/new))))
-
-
-(use-package! tab-bar
-  :defer t
-  :custom
-  ;; (tab-bar-format '(tab-bar-format-history tab-bar-format-tabs tab-bar-separator tab-bar-format-add-tab))
-  (tab-bar-format '(tab-bar-format-history tab-bar-format-tabs tab-bar-separator))
-  (tab-bar-close-button-show nil)
-  :config
-  (defun ++tab-bar-tabs (&optional frame)
-    (let* ((names (+workspace-list-names))
-           (project (with-current-buffer
-                        (window-buffer (frame-selected-window frame))
-                      (projectile-project-name)))
-           (active  (if (member project names)
-                        project
-                      (+workspace-current-name))))
-      (mapcar (lambda (name)
-                (if (equal name active)
-                    `(current-tab (name . ,name))
-                  `(tab (name . ,name))))
-              names)))
-
-  ;; (add-hook! 'tab-bar-mode-hook #'modern-tab-bar-mode)
-
-  (setq tab-bar-tabs-function #'tab-bar-tabs)
-  (setq tab-bar-tabs-function #'++tab-bar-tabs))
 
 
 (map!
@@ -205,8 +182,6 @@
      "--" "typescript-language-server" "--stdio"
      "--" "eslint-lsp" "--stdio")))
 
-
-
 (use-package! view
   :config
   (map! :map view-mode-map
@@ -216,7 +191,6 @@
         "G" #'View-scroll-to-buffer-end
         "q" nil
         "e" nil))
-
 
 
 (use-package! orderless
@@ -350,10 +324,7 @@
 ;;               nil))))
 
 
-(use-package! yaml-mode
-  :custom
-  (yaml-indent-offset 2))
-
+(load! "modules/yaml.el" doom-user-dir t)
 
 (use-package! apheleia
   :config
@@ -488,111 +459,6 @@
    :n "TAB" (cmd! (indent-rigidly (region-beginning) (region-end) 2))
    :n "RET" (cmd! (eval-defun nil))))
 
-(use-package! typescript-ts-mode
-  :defer t
-  :hook
-  (ts-tsx-mode . (lambda ()
-                   (setq-local evil-shift-width 4)))
-  :config
-  (add-to-list 'auto-mode-alist '("\\.prettierrc\\'" . json-ts-mode))
-  (map!
-   :map tsx-ts-mode-map
-   :desc "wrap in tag"
-   :localleader
-   "w" (defun ++tsx-change-tag (new-jsx-identifier)
-         (interactive "s New JSX tag: ")
-         (defun ++treesit-node-region (node)
-           (cons (copy-marker (treesit-node-start node))
-                 (copy-marker (treesit-node-end node))))
-
-         (let ((node (treesit-node-at (point) 'tsx)))
-
-           (while (not (member (treesit-node-type node)
-                               '("jsx_self_closing_element" "jsx_element")))
-             (setq node (treesit-node-parent node)))
-
-           (let* ((jsx-region (++treesit-node-region node)))
-             (cl-destructuring-bind (start . end) jsx-region
-               (save-excursion
-                 (goto-char start)
-                 (insert "<" new-jsx-identifier ">")
-                 (goto-char end)
-                 (insert "</" new-jsx-identifier ">")))))))
-
-  (map!
-   :map tsx-ts-mode-map
-   :desc "delete tag"
-   :localleader
-   "d" (cmd! 
-        (defun ++treesit-node-region (node)
-          (cons (copy-marker (treesit-node-start node))
-                (copy-marker (treesit-node-end node))))
-
-        (let ((node (treesit-node-at (point) 'tsx)))
-          (while (not (member (treesit-node-type node)
-                              '("jsx_self_closing_element" "jsx_element")))
-            (setq node (treesit-node-parent node)))
-
-          (let* ((jsx-region (++treesit-node-region node)))
-            (cl-destructuring-bind (start . end) jsx-region
-              (save-excursion
-                (delete-region start end)))))))
-
-  ;; TODO: this should handle fragments.
-  (map!
-   :map tsx-ts-mode-map
-   :desc "change tag"
-   :localleader
-   "c" (defun ++tsx-change-tag (new-jsx-identifier)
-         (interactive "s New JSX tag: ")
-         (defun ++treesit-node-region (node)
-           (cons (copy-marker (treesit-node-start node))
-                 (copy-marker (treesit-node-end node))))
-
-         (let ((node (treesit-node-at (point) 'tsx)))
-           (while (not (member (treesit-node-type node)
-                               '("jsx_self_closing_element" "jsx_element")))
-             (setq node (treesit-node-parent node)))
-
-           (pcase (treesit-node-type node)
-             ("jsx_self_closing_element"
-              (let* ((open-identifier-region (-> node
-                                                 (treesit-node-child-by-field-name "name")
-                                                 (++treesit-node-region))))
-
-                (cl-destructuring-bind (start . end) open-identifier-region
-                  (save-excursion
-                    (delete-region start end)
-                    (goto-char start)
-                    (insert new-jsx-identifier)))
-
-                (call-interactively #'+format/buffer)))
-
-             ("jsx_element"
-              (let* ((open-identifier-region (-> node
-                                                 (treesit-node-child-by-field-name "open_tag")
-                                                 (treesit-node-child-by-field-name "name")
-                                                 (++treesit-node-region)))
-                     (close-identifier-region (-> node
-                                                  (treesit-node-child-by-field-name "close_tag")
-                                                  (treesit-node-child-by-field-name "name")
-                                                  (++treesit-node-region))))
-
-                (cl-destructuring-bind (start . end) open-identifier-region
-                  (save-excursion
-                    (delete-region start end)
-                    (goto-char start)
-                    (insert new-jsx-identifier)))
-                
-                (cl-destructuring-bind (start . end) close-identifier-region
-                  (save-excursion
-                    (delete-region start end)
-                    (goto-char start)
-                    (insert new-jsx-identifier)))
-
-                (call-interactively #'+format/buffer))))))))
-
-
 (use-package! pixel-scroll
   :custom
   (pixel-scroll-precision-use-momentum t))
@@ -658,55 +524,21 @@
   :defer t
   :mode ("zshrc\\'" . sh-mode))
 
-(use-package! cc-mode
-  :defer t
-  :mode (".clang-format" . conf-mode))
-
-(use-package! flycheck
-  :defer t
-  :custom
-  (flycheck-disabled-checkers '(python-pylint)))
-
 (use-package! projectile
   :defer t
   :custom
   (projectile-project-search-path '("~/codez/" "~/open-source/")))
-
-(use-package! magit
-  :defer t
-  :custom
-  (git-commit-summary-max-length 100))
 
 (use-package! neotree
   :defer t
   :custom
   (neo-show-hidden-files nil))
 
-(use-package! python-coverage
-  :defer t
-  :config
-  (map!
-   :map python-mode-map
-   :localleader "c" nil)
-  (map!
-   :map python-mode-map
-   :localleader
-   :prefix ("t" . "test")
-   :desc "toggle coverage overlay"
-   "c" #'python-coverage-overlay-mode
-   :desc "refresh coverage overlay"
-   "r" #'python-coverage-overlay-refresh))
-
-(use-package! python
-  :defer t
-  :mode ("poetry.lock" . conf-toml-mode))
-
 (use-package! sh-shell
   :defer t
   :mode
   ((".env.local" . shell-script-mode)
    (".env.example" . shell-script-mode)))
-
 
 (use-package! which-key
   :defer t
@@ -719,21 +551,6 @@
    :leader
    :desc "doom/describe-active-minor-mode"
    "h M" #'describe-mode))
-
-(use-package! conda
-  :disabled t
-  :defer t
-  :config
-  (map!
-   :map python-mode-map
-   :localleader
-   :prefix ("c" . "conda")
-   :desc "activate environment"
-   "a" #'conda-env-activate
-   :desc "deactivate environment"
-   "d" #'conda-env-deactivate
-   :desc "list environments"
-   "l" #'conda-env-list))
 
 ;; TODO set a smaller font in the imenu buffer.
 ;; Key mapping to
@@ -782,18 +599,20 @@
    :leader
    :desc "Display workspaces"
    "TAB f" #'+workspace/display)
-  (map!
-   :leader
-   :desc "Create workspace here"
-   "TAB n" (defun ++workspace/new ()
-             (condition-case _
-                 (progn
-                   (+workspace/new (projectile-project-name) t)
-                   (+workspace/display))
-               (error
-                (progn
-                  (+workspace-switch (projectile-project-name) t)
-                  (+workspace/display))))))
+
+  ;; (map!
+  ;;  :leader
+  ;;  :desc "Create workspace here"
+  ;;  "TAB n" (defun ++workspace/new ()
+  ;;            (condition-case _
+  ;;                (progn
+  ;;                  (+workspace/new (projectile-project-name) t)
+  ;;                  (+workspace/display))
+  ;;              (error
+  ;;               (progn
+  ;;                 (+workspace-switch (projectile-project-name) t)
+  ;;                 (+workspace/display))))))
+
   (map!
    :leader
    :desc "Switch to last workspace"
