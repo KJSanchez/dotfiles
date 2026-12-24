@@ -39,7 +39,7 @@
        (docker +kubernetes)
        (eval +overlay)
        lookup        
-       (lsp +eglot)
+       (lsp +eglot +eldoc-box)
        (magit +toolbelt)
 
        :os
@@ -93,6 +93,7 @@
        direnv
        magit 
        treesit
+       pdf
 
        :+ui
        modeline

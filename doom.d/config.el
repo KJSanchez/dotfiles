@@ -47,12 +47,6 @@
  :desc "Browse dotfiles"
  "f p" (cmd! (doom-project-find-file "~/codez/dotfiles")))
 
-(use-package pdf-tools
-  :defer t
-  :mode ("\\.pdf\\'" . pdf-tools-mode)
-  :custom
-  (pdf-view-display-size 'fit-height))
-
 (use-package! view
   :config
   (map! :map view-mode-map
