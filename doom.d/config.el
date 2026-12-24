@@ -47,25 +47,11 @@
 (load! "modules/lang/yaml.el" doom-user-dir t)
 (load! "modules/tools/magit.el" doom-user-dir t)
 (load! "modules/tools/treesit.el" doom-user-dir t)
+(load! "modules/tools/direnv.el" doom-user-dir t)
 (load! "modules/ui/modeline.el" doom-user-dir t)
 (load! "modules/ui/tabs.el" doom-user-dir t)
 (load! "modules/ui/workspaces.el" doom-user-dir t)
 
-(map!
- :leader
- :desc "find-function-on-key"
- "f F" #'find-function-on-key)
-
-;; TODO: SPC p F should get or create a workspace for the file.
-
-
-;; (use-package doom-lib
-;;   :config
-;;   (map!
-;;    :leader
-;;    "p F" (defun +doom/find-file-in-other-project ()
-;;            (call-interactively #'doom/find-file-in-other-project)
-;;            (++workspace/new))))
 
 (map!
  :leader
@@ -101,10 +87,6 @@
         :localleader
         :desc "restclient-http-send-current-stay-in-window"
         "e" #'restclient-http-send-current-stay-in-window))
-
-;; (use-package refactor
-;;   :config
-;;   refactor)
 
 (use-package! eldoc
   :defer t
@@ -162,7 +144,6 @@
  :leader
  :desc "Switch to last buffer"
  "l" #'evil-switch-to-windows-last-buffer)
-
 
 (map!
  :leader

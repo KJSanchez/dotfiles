@@ -79,3 +79,8 @@
  :leader
  :desc "delete frame"
  "q f" #'delete-frame)
+
+(map!
+ :leader
+ :desc "find-function-on-key"
+ "f F" #'find-function-on-key)
