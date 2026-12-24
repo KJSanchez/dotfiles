@@ -60,8 +60,6 @@
        :config
        (default +bindings +smartparens)
 
-       ;; Local modules ($DOOMDIR/modules). Kept last so they load after
-       ;; Doom's built-in modules and can override their settings.
        :+ai
        agents
 

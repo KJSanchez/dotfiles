@@ -22,9 +22,6 @@
 
 (package! imenu-list)
 
-(package! treesit-auto
-  :disable (unless (modulep! :tools tree-sitter)))
-
 (package! delight)
 
 (package! direnv)
