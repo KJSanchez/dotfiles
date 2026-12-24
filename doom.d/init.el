@@ -36,11 +36,11 @@
        :tools
        tree-sitter
        direnv        
-       docker
+       (docker +kubernetes)
        (eval +overlay)
        lookup        
        (lsp +eglot)
-       magit
+       (magit +toolbelt)
 
        :os
        (:if IS-MAC macos)  
@@ -91,7 +91,7 @@
 
        :+tools
        direnv
-       (magit +toolbelt)
+       magit 
        treesit
 
        :+ui

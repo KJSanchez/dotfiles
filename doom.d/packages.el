@@ -2,7 +2,7 @@
 ;;; $DOOMDIR/packages.el
 
 (package! kubernetes :disable
-  (unless (modulep! :tools docker)))
+  (unless (modulep! :tools docker +kubernetes)))
 
 (package! eglot)
 (package! jsonrpc)
