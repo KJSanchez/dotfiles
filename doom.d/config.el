@@ -84,13 +84,6 @@
   :custom
   (pdf-view-display-size 'fit-height))
 
-;; TODO: this shouldn't hook into direnv-mode.
-(use-package! direnv
-  :config
-  (add-hook! 'direnv-mode-hook 
-    (defun direnv-allow--onsave ()
-      (add-hook! 'after-save-hook :local #'direnv-allow))))
-
 (use-package! view
   :config
   (map! :map view-mode-map
@@ -163,8 +156,6 @@
 ;;        (cond ((org-at-heading-p) (org-do-demote)
 ;;               (org-at-item-p) (org-indent-item)
 ;;               nil))))
-
-
 
 (map!
  :when (modulep! :editor evil)
