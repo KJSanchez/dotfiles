@@ -54,9 +54,9 @@
        (web +lsp +tree-sitter)
        (yaml +lsp +tree-sitter)
        (markdown +grip)
-
        (rust +lsp)
        (cc +lsp +tree-sitter)
+
        :config
        (default +bindings +smartparens)
 
