@@ -26,31 +26,36 @@
 
 (setopt global-visual-line-mode t)
 (setopt initial-major-mode 'emacs-lisp-mode)
+;; TODO: figure out how to get these to fire after the ui has loaded.
+(setopt doom-font (font-spec :family "Fira Code" :weight 'medium :size 13))
+(setopt doom-theme 'doom-spacegrey)
+
+(add-load-path! (expand-file-name "lisp" doom-user-dir))
+
 
 (set-frame-parameter nil 'fullscreen 'maximized)
 (load! "lib.el" doom-user-dir t)
-
 (load! "lisp/tab-bar.el" doom-user-dir t)
 
-(load! "modules/config/default.el" doom-user-dir t)
-(load! "modules/ai/agents.el" doom-user-dir t)
-(load! "modules/checkers/syntax.el" doom-user-dir t)
-(load! "modules/completion/orderless.el" doom-user-dir t)
-(load! "modules/editor/evil.el" doom-user-dir t)
-(load! "modules/editor/format.el" doom-user-dir t)
-(load! "modules/lang/cc.el" doom-user-dir t)
-(load! "modules/lang/markdown.el" doom-user-dir t)
-(load! "modules/lang/python.el" doom-user-dir t)
-(load! "modules/lang/shell.el" doom-user-dir t)
-(load! "modules/lang/toml.el" doom-user-dir t)
-(load! "modules/lang/typescript.el" doom-user-dir t)
-(load! "modules/lang/yaml.el" doom-user-dir t)
-(load! "modules/tools/magit.el" doom-user-dir t)
-(load! "modules/tools/treesit.el" doom-user-dir t)
-(load! "modules/tools/direnv.el" doom-user-dir t)
-(load! "modules/ui/modeline.el" doom-user-dir t)
-(load! "modules/ui/tabs.el" doom-user-dir t)
-(load! "modules/ui/workspaces.el" doom-user-dir t)
+;; (load! "modules/config/default.el" doom-user-dir t)
+;; (load! "modules/ai/agents.el" doom-user-dir t)
+;; (load! "modules/checkers/syntax.el" doom-user-dir t)
+;; (load! "modules/completion/orderless.el" doom-user-dir t)
+;; (load! "modules/editor/evil.el" doom-user-dir t)
+;; (load! "modules/editor/format.el" doom-user-dir t)
+;; (load! "modules/lang/cc.el" doom-user-dir t)
+;; (load! "modules/lang/markdown.el" doom-user-dir t)
+;; (load! "modules/lang/python.el" doom-user-dir t)
+;; (load! "modules/lang/shell.el" doom-user-dir t)
+;; (load! "modules/lang/toml.el" doom-user-dir t)
+;; (load! "modules/lang/typescript.el" doom-user-dir t)
+;; (load! "modules/lang/yaml.el" doom-user-dir t)
+;; (load! "modules/tools/magit.el" doom-user-dir t)
+;; (load! "modules/tools/treesit.el" doom-user-dir t)
+;; (load! "modules/tools/direnv.el" doom-user-dir t)
+;; (load! "modules/ui/modeline.el" doom-user-dir t)
+;; (load! "modules/ui/tabs.el" doom-user-dir t)
+;; (load! "modules/ui/workspaces.el" doom-user-dir t)
 
 
 (map!
@@ -203,10 +208,6 @@
 ;;     (setopt doom-font (font-spec :family "Fira Code" :weight 'medium :size 13))
 ;;     (setopt doom-theme 'doom-spacegrey)
 ;;     (call-interactively #'doom/reload-theme)))
-
-;; TODO: figure out how to get these to fire after the ui has loaded.
-(setopt doom-font (font-spec :family "Fira Code" :weight 'medium :size 13))
-(setopt doom-theme 'doom-spacegrey)
 
 ;; TODO: figure out why this isn't working.
 ;; (setopt +dashboard-ascii-banner-fn #'++doom-dashboard-draw-ascii-banner-fn)

@@ -25,6 +25,9 @@
        (format +onsave)
        word-wrap     
 
+       :+editor
+       evil
+
        :emacs
        (dired +dirvish)
        electric     
