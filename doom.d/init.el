@@ -78,6 +78,7 @@
        :+editor
        evil
        format
+       combobulate
 
        :+lang
        cc

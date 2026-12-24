@@ -25,8 +25,6 @@
 (package! treesit-auto
   :disable (unless (modulep! :tools tree-sitter)))
 
-(package! combobulate :disable t :recipe (:host github :repo "mickeynp/combobulate" :nonrecursive t))
-
 (package! delight)
 
 (package! direnv)
