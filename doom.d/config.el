@@ -118,11 +118,7 @@
         "q" nil
         "e" nil))
 
-(use-package! orderless
-  :defer t
-  :custom (orderless-matching-styles '(orderless-literal))) 
-;; :custom (orderless-matching-styles '(orderless-literal orderless-regexp)))
-
+(load! "modules/completion/orderless.el" doom-user-dir t)
 
 (use-package! restclient
   :defer t
@@ -195,27 +191,6 @@
  :desc "Switch to last buffer"
  "l" #'evil-switch-to-windows-last-buffer)
 
-(map! :leader
-      :desc "imenu"
-      "t i" #'imenu-list-minor-mode)
-
-(map!
- :when (and (modulep! :ui workspaces)
-            (modulep! :completion ivy))
- :leader
- :desc "Switch to workspace"
- "TAB TAB" (cmd!
-            (ivy-read "Switch to workspace: "
-                      (+workspace-list-names)
-                      :action #'+workspace-switch
-                      :caller #'+workspace-switch)
-            (+workspace-list-names)))
-
-(when (modulep! :config default)
-  (map!
-   :leader
-   "f y" #'+default/yank-buffer-path-relative-to-project
-   "f Y" #'+default/yank-buffer-path))
 
 (map!
  :leader
@@ -244,7 +219,6 @@
  :desc "compile"
  "c C" #'+ivy/compile)
 
-
 (map!
  :leader
  "s m" #'+default/search-project-for-symbol-at-point)
@@ -270,36 +244,6 @@
 (map! :leader
       :desc "global visual line mode"
       "t w" #'global-visual-line-mode)
-
-(map! :leader
-      :desc "transparency"
-      "t t" (cmd!
-             (let ((alpha (frame-parameter nil 'alpha)))
-               (if (eq
-                    (if (numberp alpha)
-                        alpha
-                      (cdr alpha))      ; may also be nil
-                    100)
-                   (set-frame-parameter nil 'alpha '(60 . 50))
-                 (set-frame-parameter nil 'alpha '(100 . 100))))))
-
-;; (map! :when (modulep! :ui popup)
-;;       :n
-;;       :map +popup-mode-map
-;;       "Q" (cmd! (+popup-mode -q)))
-
-
-(use-package! elisp-mode
-  :config
-  (map!
-   :map emacs-lisp-mode-map
-   :n "TAB" (cmd! (indent-rigidly (region-beginning) (region-end) 2))
-   :n "RET" (cmd! (eval-defun nil))))
-
-(use-package! pixel-scroll
-  :custom
-  (pixel-scroll-precision-use-momentum t))
-
 
 ;; (add-hook! 'doom-init-ui-hook
 ;;   (defun ++doom-init-ui ()
@@ -344,22 +288,9 @@
 ;;           dashboard-widget-shortmenu
 ;;           dashboard-widget-loaded))
 
-(after! files
-  (setopt confirm-kill-emacs nil))
-
 (use-package! jinja2-mode
   :defer t
   :mode ("\\.html" . jinja2-mode))
-
-(use-package! conf-toml-mode
-  :defer t
-  :mode (("\\.aws/credentials\\'" . conf-toml-mode)
-         ("Cargo.lock" . conf-toml-mode)
-         ("\\.aws/config\\'" . conf-toml-mode)))
-
-(use-package! sh-script
-  :defer t
-  :mode ("zshrc\\'" . sh-mode))
 
 (use-package! projectile
   :defer t
@@ -370,24 +301,6 @@
   :defer t
   :custom
   (neo-show-hidden-files nil))
-
-(use-package! sh-shell
-  :defer t
-  :mode
-  ((".env.local" . shell-script-mode)
-   (".env.example" . shell-script-mode)))
-
-(use-package! which-key
-  :defer t
-  :config
-  (map!
-   :leader
-   :desc "doom/describe-active-minor-mode"
-   "h m" #'doom/describe-active-minor-mode)
-  (map!
-   :leader
-   :desc "doom/describe-active-minor-mode"
-   "h M" #'describe-mode))
 
 ;; TODO set a smaller font in the imenu buffer.
 ;; Key mapping to
@@ -407,77 +320,6 @@
 ;; Pretty sure this did nothing to begin with.
 ;; (use-package! typescript-mode
 ;;   :mode ("tailwind.config.ts" . typescript-mode))
-
-;; This has been more annoying than not =(.
-(use-package! persp-mode
-  :defer t
-  :custom
-  (+workspaces-on-switch-project-behavior t)
-  :config
-  (map!
-   :when (modulep! :term vterm)
-   ;; :when (modulep! :ui workspaces)
-   :map vterm-mode-map
-   :e
-   "<escape>" #'+workspace/other)
-  (map!
-   :leader
-   "TAB 0" nil
-   "TAB 1" nil
-   "TAB 2" nil
-   "TAB 3" nil
-   "TAB 4" nil
-   "TAB 5" nil
-   "TAB 6" nil
-   "TAB 7" nil
-   "TAB 8" nil
-   "TAB 9" nil)
-  (map!
-   :leader
-   :desc "Display workspaces"
-   "TAB f" #'+workspace/display)
-
-  ;; (map!
-  ;;  :leader
-  ;;  :desc "Create workspace here"
-  ;;  "TAB n" (defun ++workspace/new ()
-  ;;            (condition-case _
-  ;;                (progn
-  ;;                  (+workspace/new (projectile-project-name) t)
-  ;;                  (+workspace/display))
-  ;;              (error
-  ;;               (progn
-  ;;                 (+workspace-switch (projectile-project-name) t)
-  ;;                 (+workspace/display))))))
-
-  (map!
-   :leader
-   :desc "Switch to last workspace"
-   "TAB l" #'+workspace/other))
-
-;; (use-package! projectile
-;;   :config
-;;   (defun project-tab-groups ()
-;;     (interactive)
-;;     (message "here"))
-;;   (add-hook 'persp-frame-server-switch-hook #'project-tab-groups)
-;;   ;; (remove-hook 'persp-frame-server-switch-hook #'project-tab-groups)
-;;   (add-hook 'projectile-after-switch-project-hook #'project-tab-groups))
-
-(add-hook! 'dired-mode-hook #'dired-hide-details-mode)
-
-(map!
- :leader
- :n
- "p l" (cmd!
-        (find-file
-         (completing-read
-          "Find file: "
-          (append
-           (directory-files-recursively
-            "~/codez/dp-warranty-backend/apps/local"
-            ".*"
-            t))))))
 
 (map!
  :map wgrep-mode-map
