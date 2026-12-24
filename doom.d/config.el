@@ -32,10 +32,9 @@
 
 (add-load-path! (expand-file-name "lisp" doom-user-dir))
 
-
 (set-frame-parameter nil 'fullscreen 'maximized)
-(load! "lib.el" doom-user-dir t)
-(load! "lisp/tab-bar.el" doom-user-dir t)
+
+(load! "lisp/lib.el" doom-user-dir t)
 
 (map!
  :leader
