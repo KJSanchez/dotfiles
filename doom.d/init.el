@@ -76,7 +76,7 @@
        :+editor
        evil
        format
-       combobulate
+       ;; combobulate
 
        :+lang
        cc
