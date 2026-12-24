@@ -40,3 +40,13 @@
    '("rass"
      "--" "typescript-language-server" "--stdio"
      "--" "eslint-lsp" "--stdio")))
+
+
+;; TODO: add stuff for flycheck.
+;; TODO: figure out how to have project-wide *problems* buffer, akin to vscode.
+;; Create a work flow where I can have a dedicated frame for problems.
+;; Have SPC-c-x switch the frame with the *problems* buffer if it exists,
+;; otherwise use the standard popup.
+;;
+;; (after! flycheck
+;;   (map! :mode flycheck-error-list-mode-map))

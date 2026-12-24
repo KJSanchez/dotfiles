@@ -47,75 +47,6 @@
  :desc "Browse dotfiles"
  "f p" (cmd! (doom-project-find-file "~/codez/dotfiles")))
 
-(use-package! view
-  :config
-  (map! :map view-mode-map
-        "ESC" nil
-        "j" #'View-scroll-line-forward
-        "k" #'View-scroll-line-backward
-        "G" #'View-scroll-to-buffer-end
-        "q" nil
-        "e" nil))
-
-(use-package! restclient
-  :defer t
-  :config
-  (map! :map restclient-mode-map
-        :localleader
-        :desc "restclient-http-send-current-stay-in-window"
-        "e" #'restclient-http-send-current-stay-in-window))
-
-(use-package! eldoc
-  :defer t
-  :config
-  (remove-hook 'eldoc-display-functions #'eldoc-display-in-echo-area))
-
-(use-package! org
-  :hook (org-mode-hook . org-indent-mode)
-  :custom
-  (org-startup-folded 'showall)
-  (org-directory "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/org/")
-  (org-default-notes-file "~/Library/Mobile Documents/iCloud~md~obsidian/Documents/org/worklog.org")
-  :config
-
-  (map!
-   :leader
-   :desc "Open notes"
-   "n f" (cmd!
-          (find-file org-default-notes-file)))
-  
-  (map!
-   :map org-mode-map
-   :localleader
-   "r" #'org-refile)
-  (map!
-   :map org-mode-map
-   :localleader
-   "a" #'org-fold-show-all)
-
-  (map! :map org-mode-map :i "M-RET" #'evil-ret)
-  (map! :map org-mode-map :i "RET" #'org-meta-return)
-  (map! :map org-mode-map :localleader "r" #'org-refile)
-  (map! :map org-mode-map :localleader "a" #'org-fold-show-all))
-
-
-;; (map!
-;;  :map org-mode-map
-;;  :n
-;;  "<" (defun ++org-shift-left ()
-;;        (interactive)
-;;        (cond ((org-at-heading-p) (org-do-promote)
-;;               nil))))
-
-;; (map!
-;;  :map org-mode-map
-;;  :n
-;;  ">" (defun ++org-shift-right ()
-;;        (interactive)
-;;        (cond ((org-at-heading-p) (org-do-demote)
-;;               (org-at-item-p) (org-indent-item)
-;;               nil))))
-
 (map!
  :when (modulep! :editor evil)
  :leader
@@ -148,45 +79,6 @@
  "c r" #'+make/run
  "c l" #'+make/run-last)
 
-;; (add-hook! 'doom-init-ui-hook
-;;   (defun ++doom-init-ui ()
-;;     (setopt doom-font (font-spec :family "Fira Code" :weight 'medium :size 13))
-;;     (setopt doom-theme 'doom-spacegrey)
-;;     (call-interactively #'doom/reload-theme)))
-
-;; TODO: figure out why this isn't working.
-;; (setopt +dashboard-ascii-banner-fn #'++doom-dashboard-draw-ascii-banner-fn)
-
-;; (setopt +dashboard-menu-sections
-;;         '(("Browse project"
-;;            :icon (nerd-icons-octicon "nf-oct-briefcase" :face
-;;                                      'dashboard-menu-title)
-;;            :action projectile-switch-project)
-;;           ("Browse .doom.d"
-;;            :icon (nerd-icons-octicon "nf-oct-tools" :face
-;;                                      'dashboard-menu-title)
-;;            :when (file-directory-p doom-user-dir)
-;;            :action doom/open-private-config)
-;;           ("Recently opened files"
-;;            :icon (nerd-icons-faicon "nf-fa-file_text" :face
-;;                                     'dashboard-menu-title)
-;;            :action recentf-open-files)
-;;           ("Reload last session"
-;;            :icon (nerd-icons-octicon "nf-oct-history" :face
-;;                                      'dashboard-menu-title)
-;;            :when
-;;            (cond ((modulep! :ui workspaces))
-;;                  (file-exists-p (expand-file-name persp-auto-save-fname
-;;                                                   persp-save-dir))
-;;                  ((require 'desktop nil t)
-;;                   (file-exists-p (desktop-full-file-name))))
-;;            :action doom/quickload-session)))
-
-;; (setopt +dashboard-functions
-;;         '(dashboard-widget-banner
-;;           dashboard-widget-shortmenu
-;;           dashboard-widget-loaded))
-
 (use-package! projectile
   :defer t
   :custom
@@ -200,10 +92,6 @@
 ;; then populate a map! snippet with the keybinding
 ;; key switch to
 
-(use-package! kubernetes
-  :defer t
-  :config nil)
-
 (use-package! rainbow-mode
   :hook (typescript-ts-mode . rainbow-mode))
 
@@ -215,15 +103,6 @@
  :map wgrep-mode-map
  "M-n" (cmd!
         (evil-ex (format "%%s/%s" (ivy-state-text ivy-last)))))
-
-;; TODO: add stuff for flycheck.
-;; TODO: figure out how to have project-wide *problems* buffer, akin to vscode.
-;; Create a work flow where I can have a dedicated frame for problems.
-;; Have SPC-c-x switch the frame with the *problems* buffer if it exists,
-;; otherwise use the standard popup.
-;;
-;; (after! flycheck
-;;   (map! :mode flycheck-error-list-mode-map))
 
 ;; TODO: need a way to show all active workspaces. Maybe using tab-bar, centaur,
 ;; or in the minibuffer.
