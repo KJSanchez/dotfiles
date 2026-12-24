@@ -73,6 +73,11 @@
        :+config
        default
 
+       :+core
+       view
+       org
+       whick-key
+
        :+editor
        evil
        format
@@ -81,6 +86,7 @@
        :+lang
        cc
        cucumber
+       emacs-lisp
        markdown
        visual-basic
        python

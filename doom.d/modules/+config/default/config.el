@@ -85,3 +85,17 @@
 (map! :leader
       "t w" #'global-visual-line-mode)
 
+(use-package! which-key
+  :defer t
+  :config
+  (map!
+   :leader
+   "h m" #'doom/describe-active-minor-mode)
+  (map!
+   :leader
+   "h M" #'describe-mode))
+
+(use-package! eldoc
+  :defer t
+  :config
+  (remove-hook 'eldoc-display-functions #'eldoc-display-in-echo-area))
