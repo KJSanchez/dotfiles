@@ -88,12 +88,13 @@
        toml
        typescript
        yaml
+       web
 
        :+tools
        direnv
        magit 
        treesit
-       pdf
+       ;; pdf
 
        :+ui
        modeline
