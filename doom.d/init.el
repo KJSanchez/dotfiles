@@ -25,9 +25,6 @@
        (format +onsave)
        word-wrap     
 
-       :+editor
-       evil
-
        :emacs
        (dired +dirvish)
        electric     
@@ -61,4 +58,42 @@
        (rust +lsp)
        (cc +lsp +tree-sitter)
        :config
-       (default +bindings +smartparens))
+       (default +bindings +smartparens)
+
+       ;; Local modules ($DOOMDIR/modules). Kept last so they load after
+       ;; Doom's built-in modules and can override their settings.
+       :+ai
+       agents
+
+       :+checkers
+       syntax
+
+       :+completion
+       ivy
+       vertico
+
+       :+config
+       default
+
+       :+editor
+       evil
+       format
+
+       :+lang
+       cc
+       markdown
+       python
+       shell
+       toml
+       typescript
+       yaml
+
+       :+tools
+       direnv
+       magit
+       treesit
+
+       :+ui
+       modeline
+       tabs
+       workspaces)
