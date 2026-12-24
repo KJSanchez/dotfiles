@@ -35,6 +35,7 @@
 (load! "modules/lang/markdown.el" doom-user-dir t)
 (load! "modules/lang/python.el" doom-user-dir t)
 (load! "modules/lang/cc.el" doom-user-dir t)
+(load! "modules/tools/magit.el" doom-user-dir t)
 
 (set-popup-rule! '(major-mode . helpful-mode) :height .5 :select t)
 (set-popup-rule! '(major-mode . help-mode) :height .5 :select t)
